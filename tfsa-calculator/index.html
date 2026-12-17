@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free TFSA calculator for Canadians: see your TFSA contribution room, how long until you retire, and how your TFSA could grow at 4%, 6% or 8%. From The Crude Dude, Fort McMurray.">
+<link rel="canonical" href="https://pmeadus-tech.github.io/retire-back-to-the-future/tfsa-calculator/">
+<title>The Crude Dude TFSA Calculator</title>
+<style>
+  :root{--bg:#f7f5f0;--card:#fff;--ink:#1f1f1f;--soft:#5b5b5b;--line:#ddd8cc;--accent:#b5541c;--accent2:#2f6f8f;--warn:#a12a1a;--ok:#2e6b2e;--c4:#2f6f8f;--c6:#b5541c;--c8:#3c8a4a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
+  .wrap{max-width:780px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:30px;margin:0 0 4px}
+  .lead{color:var(--soft);margin:0 0 24px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 20px}
+  h2{font-size:22px;margin:0 0 4px}
+  h3{font-size:17px;margin:16px 0 4px}
+  .say{color:var(--soft);margin:0 0 14px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px}
+  label{display:flex;flex-direction:column;font:14px/1.3 Arial,Helvetica,sans-serif;color:var(--soft);flex:1 1 140px}
+  input,select{font:16px Arial,Helvetica,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:4px;background:#fff;color:var(--ink)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  button{font:15px Arial,Helvetica,sans-serif;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+  button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .out{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+  .box{flex:1 1 140px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .box b{display:block;font:600 22px Arial,Helvetica,sans-serif}
+  .box span{font:13px Arial,Helvetica,sans-serif;color:var(--soft)}
+  table{width:100%;border-collapse:collapse;font:15px Arial,Helvetica,sans-serif;margin:8px 0}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  tr.hit td{font-weight:700}
+  .scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .scroll table{margin:0}
+  .scroll th{position:sticky;top:0;background:#fff}
+  .note{font:14px/1.4 Arial,Helvetica,sans-serif;color:var(--soft);margin:8px 0 0}
+  .warn{border-left:4px solid var(--warn);background:#fbeeea;padding:10px 12px;border-radius:6px;font:15px/1.4 Arial,Helvetica,sans-serif;margin:10px 0}
+  .good{border-left:4px solid var(--ok);background:#edf5ec;padding:10px 12px;border-radius:6px;font:15px/1.4 Arial,Helvetica,sans-serif;margin:10px 0}
+  .hint{border-left:4px solid var(--accent2);background:#eaf2f6;padding:10px 12px;border-radius:6px;font:15px/1.4 Arial,Helvetica,sans-serif;margin:10px 0}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;font:13px Arial,Helvetica,sans-serif;color:var(--soft);margin:8px 0}
+  .sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+  a{color:var(--accent2)}
+  ol,ul{margin:8px 0;padding-left:22px;font:16px/1.5 Arial,Helvetica,sans-serif}
+  li{margin:4px 0}
+  footer{text-align:center;color:var(--soft);font:14px Arial,Helvetica,sans-serif}
+  /* Your Money Life questionnaire */
+  details.q{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fff}
+  details.q>summary{cursor:pointer;padding:12px 14px;font:600 16px Arial,Helvetica,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  details.q>summary::-webkit-details-marker{display:none}
+  details.q>summary:before{content:"▸ ";}
+  details.q[open]>summary:before{content:"▾ ";}
+  details.q>summary>span:first-of-type{flex:1;text-align:left}
+  details.q .qb{padding:0 14px 14px}
+  .tag{font:13px Arial,Helvetica,sans-serif;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+  .tag.done{background:#edf5ec;border-color:#bcd9b8;color:var(--ok)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  textarea{font:16px Arial,Helvetica,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:4px;min-height:90px;width:100%}
+  .bar{height:10px;background:#ece7dc;border-radius:999px;overflow:hidden;margin:6px 0 4px}
+  .bar i{display:block;height:100%;background:var(--ok)}
+  .debt{border:1px dashed var(--line);border-radius:8px;padding:10px;margin:8px 0}
+  .hab{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .hab label.ck{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink);flex:2 1 220px}
+  .hab input[type=checkbox]{width:18px;height:18px;margin:0}
+  .hab label.amt{flex:1 1 120px}
+  .mc{margin:10px 0}
+  .mc p{margin:0 0 4px;font:600 15px Arial,Helvetica,sans-serif}
+  .mc label{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink);margin:2px 0}
+  .mc input{margin:0}
+  .fileok{font:14px Arial,Helvetica,sans-serif;color:var(--ok)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  @media print{
+    .toolbar,#quick,#addBtns,button{display:none!important}
+    details.q .qb{display:block!important}
+    body{background:#fff} section{break-inside:avoid-page}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Crude Dude TFSA Calculator</h1>
+  <p class="lead">Pull up a chair, kiddo. Let's see how much runway you've got, how much TFSA room is waiting on you, and what it could grow into. All amounts in Canadian dollars.</p>
+
+  <section>
+    <h2>Step 1: How long till you hang up the coveralls?</h2>
+    <p class="say">Tell me your birthday and when you want to quit. I'll do the counting.</p>
+    <div class="row">
+      <label>Birth year<input id="by" type="number" value="1991" min="1900" max="2100"></label>
+      <label>Month (1-12)<input id="bm" type="number" value="5" min="1" max="12"></label>
+      <label>Day<input id="bd" type="number" value="14" min="1" max="31"></label>
+      <label>Retire at age<input id="age" type="number" value="65" min="19" max="100"></label>
+    </div>
+    <div id="cdOut"></div>
+  </section>
+
+  <section>
+    <h2>Step 2: What it takes to hit your number</h2>
+    <p class="say">Your TFSA room is your starting line. If you were 18 or older in 2009 and have lived in Canada the whole time, that's $109,000 of room as of 2026. Tweak it below if your story's different.</p>
+    <div class="row">
+      <label>Year you became a resident (blank if since 18)<input id="res" type="number" placeholder="e.g. 2015" min="1900" max="2100"></label>
+      <label>Total you've ever put in ($)<input id="con" type="number" value="0" min="0"></label>
+    </div>
+    <div class="row">
+      <label>Taken out this year ($)<input id="wThis" type="number" value="0" min="0"></label>
+      <label>Taken out in earlier years ($)<input id="wEarl" type="number" value="0" min="0"></label>
+    </div>
+    <div class="row">
+      <label>Know your exact room? Type it here (optional)<input id="ovr" type="number" placeholder="e.g. 42000"></label>
+      <label>Next year's new room ($)<input id="nextLim" type="number" value="7000" min="0" step="500"></label>
+    </div>
+    <div id="roomOut"></div>
+    <div id="aheadOut"></div>
+    <h3>How TFSA room works</h3>
+    <ul>
+      <li>New room lands every January 1. What you don't use carries forward, forever.</li>
+      <li>Take money out, and you get that room back on January 1 next year, not the same year.</li>
+      <li>Go over your room and CRA charges 1% a month on the biggest over-amount that month, for as long as it sits there.</li>
+      <li>Room added each year: 2009 to 2012 $5,000; 2013 and 2014 $5,500; 2015 $10,000; 2016 to 2018 $5,500; 2019 to 2022 $6,000; 2023 $6,500; 2024 to 2026 $7,000.</li>
+    </ul>
+    <div class="hint">This is an estimate. Ask CRA My Account for your exact room, and check it against your bank's records before you put more in.</div>
+    <p class="note">Sources: <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing/calculate-room.html">canada.ca: Calculate your TFSA contribution room</a> ·
+    <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing/before.html">canada.ca: Before you contribute</a> ·
+    <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/owing-tax/excess.html">canada.ca: Tax on excess TFSA amounts</a></p>
+  </section>
+
+  <section id="cra">
+    <h2>Get your exact room from the CRA</h2>
+    <p class="say">My numbers are a good guess. The CRA keeps the real count, and you can look it up yourself, kiddo.</p>
+    <p><a href="https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html"><b>Sign in to your CRA account (or sign up for one)</b></a></p>
+    <ol>
+      <li>Sign in, or hit "Register" if you've never set one up.</li>
+      <li>Pick <b>Individual account</b>.</li>
+      <li>Click <b>Savings and pension plans</b>, then <b>View TFSA details</b>.</li>
+      <li>Click <b>Contribution room</b>. That's your number.</li>
+    </ol>
+    <div class="hint">Heads up: CRA's number is your room as of January 1. It won't count anything you've put in this year, and last year's moves only show up after CRA's spring update (around April). Take this year's deposits off it yourself before you put more in.</div>
+    <p class="note">Click path from CRA: <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing/calculate-room.html">canada.ca: Calculate your TFSA contribution room</a></p>
+  </section>
+
+  <section>
+    <h2>Step 3: Watch it grow</h2>
+    <p class="say">By steadily investing in your TFSA, you can eventually hit the ultimate goal: a million dollars or more. Here's what your money could do at 4%, 6% and 8% a year, every year till you retire.</p>
+    <div class="row">
+      <label>What's in your TFSA now ($)<input id="bal" type="number" value="17000" min="0"></label>
+    </div>
+    <div class="btns" id="quick">
+      <button data-v="500">$500</button><button data-v="17000">$17,000</button><button data-v="102000">$102,000</button>
+    </div>
+    <p class="note" style="margin:0 0 6px">Also put in new room every year?</p>
+    <div class="btns" id="addBtns">
+      <button data-a="none" class="on">No, just let it grow</button><button data-a="avg">Add $6,056 a year</button><button data-a="7000">Add $7,000 a year</button>
+    </div>
+    <div id="growOut"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--c4)"></i>4% a year</span><span><i class="sw" style="background:var(--c6)"></i>6% a year</span><span><i class="sw" style="background:var(--c8)"></i>8% a year</span><span><i class="sw" style="background:#9a9a9a"></i>$1,000,000</span></div>
+    <div id="chart"></div>
+    <div class="scroll" id="tableOut"></div>
+    <p class="note">How you invest is your call. Smart, lower-risk choices are worth talking over with someone you trust.</p>
+  </section>
+
+  <section id="moneylife">
+    <h2>Your Money Life</h2>
+    <p class="say">It's no good talking just numbers. The numbers come from your life events and what you do.</p>
+    <details class="q" id="readfirst" open>
+      <summary><span>Read this first</span></summary>
+      <div class="qb">
+        <p>This is a long one, kiddo. If you're serious, answer every question, and come back and update it when life changes. That's how you get a true picture.</p>
+        <p>This is gonna be painful to fill out, but if you don't put in the pain now, you'll definitely suffer the pain at the end.</p>
+        <p class="note">Your answers stay in this browser on this device. Nothing gets sent anywhere. Files you pick stay on your device too; I only show the file name.</p>
+      </div>
+    </details>
+    <div class="warn">Never type in your SIN, account numbers, card numbers, passwords or bank logins. Black out your SIN and account numbers before you upload anything.</div>
+    <div class="toolbar">
+      <button class="primary" id="qSave">Save</button>
+      <button id="qPrint">Print / save as PDF</button>
+      <button id="qClear">Clear everything</button>
+      <span class="note" id="qUpdated" style="margin:0">Not saved yet</span>
+    </div>
+    <div id="qProgress"></div>
+    <div id="qSections"></div>
+    <h3>Your picture</h3>
+    <div id="qSummary"></div>
+    <p class="note">How you invest is your call. These are grandpa's rules of thumb, not advice for your exact situation.</p>
+    <div id="qFeedback">
+      <h3>Tell grandpa what you think</h3>
+      <p class="say">This whole thing is about your TFSA, your budget and the choices you make, not picking stocks. Did it help? Be straight with me.</p>
+      <div class="grid2">
+        <label style="grid-column:1/-1">What do you like about it?<textarea id="q_fbLike" data-k="fbLike"></textarea></label>
+        <label style="grid-column:1/-1">What don't you like about it?<textarea id="q_fbDislike" data-k="fbDislike"></textarea></label>
+        <label style="grid-column:1/-1">What do you think it should have?<textarea id="q_fbShould" data-k="fbShould"></textarea></label>
+      </div>
+      <p class="note">This saves on this device with the rest of your answers. Nothing is sent anywhere.</p>
+    </div>
+  </section>
+
+
+  <section class="card" id="cd-signup" style="text-align:center">
+    <h2>Want one plain-talk money tip a week?</h2>
+    <p class="say">Every Friday morning I send one free email for Fort Mac and oil sands workers: paycheques, rotations, TFSA and RRSP, taxes and credit. Five minutes, no spam.</p>
+    <p><a href="https://crudedude.ca/subscribe?utm_source=tfsa-calculator&amp;utm_medium=tool" target="_blank" rel="noopener" style="display:inline-block;background:#FFCD28;color:#0C1028;font-weight:800;padding:14px 28px;border-radius:10px;text-decoration:none;font-size:20px">Get the free Friday email</a></p>
+    <p class="note">Watch the videos: <a href="https://www.youtube.com/@TheCrudeDudeFMM?sub_confirmation=1" target="_blank" rel="noopener">youtube.com/@TheCrudeDudeFMM</a></p>
+    <p class="note">General information, not financial advice. Your answers stay on this device.</p>
+  </section>
+
+  <footer>Rough numbers for planning, not a promise. Returns go up and down.</footer>
+</div>
+
+<script>
+var LIMITS={2009:5000,2010:5000,2011:5000,2012:5000,2013:5500,2014:5500,2015:10000,2016:5500,2017:5500,2018:5500,2019:6000,2020:6000,2021:6000,2022:6000,2023:6500,2024:7000,2025:7000,2026:7000};
+var LAST_KNOWN=2026,TOTAL=0,NYRS=0;for(var k in LIMITS){TOTAL+=LIMITS[k];NYRS++;}
+var AVG=TOTAL/NYRS; // 109,000 / 18 = 6,055.56
+var RATES=[4,6,8];
+function $(id){return document.getElementById(id);}
+function raw(id){return $(id).value.trim();}
+function num(id){var v=parseFloat(raw(id));return isFinite(v)?v:0;}
+function money(x,c){return (x<0?"-":"")+"$"+Math.abs(x).toLocaleString("en-CA",{minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0});}
+function box(v,l){return '<div class="box"><b>'+v+'</b><span>'+l+'</span></div>';}
+function addYears(y,m,d,n){var ty=y+n,dim=new Date(ty,m,0).getDate();return new Date(ty,m-1,Math.min(d,dim));}
+function limitFor(yr){return LIMITS[yr]!==undefined?LIMITS[yr]:(yr>LAST_KNOWN?num("nextLim"):0);}
+var today=new Date();today=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+var thisYear=today.getFullYear();
+window.ROOM_NOW=undefined;var CD=null,addMode="none";
+var OPTS={year:"numeric",month:"long",day:"numeric"};
+
+function countdown(){
+  var by=Math.round(num("by")),bm=Math.round(num("bm")),bd=Math.round(num("bd")),age=Math.round(num("age"));
+  CD=null;
+  if(by<1900||bm<1||bm>12||bd<1||bd>31||age<1){$("cdOut").innerHTML='<div class="hint">Punch in a real birthday and I\'ll get counting.</div>';return;}
+  var ret=addYears(by,bm,bd,age);
+  var cur=thisYear-by;if(today<addYears(by,bm,bd,cur))cur--;
+  if(ret<=today){$("cdOut").innerHTML='<div class="good">You\'re already '+cur+', kiddo. You hit '+age+' on '+ret.toLocaleDateString("en-CA",OPTS)+'. Time to enjoy it.</div>';return;}
+  var y=ret.getFullYear()-today.getFullYear(),m=ret.getMonth()-today.getMonth(),d=ret.getDate()-today.getDate();
+  if(d<0){m--;d+=new Date(ret.getFullYear(),ret.getMonth(),0).getDate();}
+  if(m<0){y--;m+=12;}
+  var days=Math.round((ret-today)/86400000);
+  CD={by:by,bm:bm,bd:bd,age:age,cur:cur,ret:ret,y:y,m:m,d:d,days:days,bdays:age-cur};
+  $("cdOut").innerHTML='<p>Here\'s how much runway you\'ve got, kiddo. You turn '+age+' on <b>'+ret.toLocaleDateString("en-CA",OPTS)+'</b>.</p><div class="out">'+
+    box(y+" yrs, "+m+" mos, "+d+" days","till you're done")+box(days.toLocaleString("en-CA"),"days left")+box((y*12+m).toLocaleString("en-CA"),"months left")+box(String(age-cur),"birthdays left")+'</div>';
+}
+
+function room(){
+  var by=Math.round(num("by")),res=Math.round(num("res"));
+  var start=Math.max(2009,by+18,res||0),built=0;
+  for(var y=start;y<=thisYear;y++)built+=limitFor(y);
+  var est=built+num("wEarl")-num("con");
+  var useOvr=raw("ovr")!=="",now=useOvr?num("ovr"):est;
+  var next=now+num("wThis")+num("nextLim");window.ROOM_NOW=now;
+  var h='';
+  if(start>thisYear&&!useOvr){h+='<div class="hint">Your room starts in '+start+', kiddo. Nothing to put in yet.</div>';}
+  else{
+    h+='<p>'+(useOvr?'Going with the room you typed in.':'Your room started building in '+start+'. Since then you\'ve been handed '+money(built)+'.')+'</p><div class="out">'+
+      box(money(Math.max(now,0)),"room you can use today")+box(money(Math.max(next,0)),"room on January 1, "+(thisYear+1))+'</div>';
+    if(now<0)h+='<div class="warn">Whoa there. You\'re about '+money(-now)+' over your room. CRA charges 1% a month on that, so roughly '+money(-now*0.01,true)+' every month it sits there. Pull the extra out as soon as you can.</div>';
+    if(num("wThis")>0)h+='<p class="note">The '+money(num("wThis"))+' you took out this year comes back as room on January 1, '+(thisYear+1)+'. Putting it back before then eats into this year\'s room.</p>';
+  }
+  $("roomOut").innerHTML=h;
+  // looking ahead
+  var a='<h3>Room still coming your way</h3><p>Since 2009 the room has averaged '+money(AVG)+' a year ('+money(TOTAL)+' over '+NYRS+' years).</p>';
+  if(CD){
+    var Y=CD.bdays,base=Math.max(now,0);
+    a+='<p>You\'ve got '+Y+' more years of room coming before you turn '+CD.age+'. If things stay the same:</p><table><tr><th></th><th>New room ahead</th><th>Plus today\'s room</th></tr>'+
+      '<tr><td>At the average, '+money(AVG)+' a year</td><td>'+money(Y*AVG)+'</td><td>'+money(base+Y*AVG)+'</td></tr>'+
+      '<tr><td>At today\'s '+money(7000)+' a year</td><td>'+money(Y*7000)+'</td><td>'+money(base+Y*7000)+'</td></tr></table>';
+  } else a+='<p class="note">Fill in Step 1 with a retirement age that\'s still ahead and I\'ll add up the room still coming.</p>';
+  a+='<p class="note">The yearly limit can go up with inflation (in $500 steps), and CRA only announces it shortly before each new year, so nobody knows the future numbers for sure.</p>';
+  $("aheadOut").innerHTML=a;
+}
+
+function grow(){
+  if(!CD){$("growOut").innerHTML='<div class="hint">Fill in Step 1 with a retirement age that\'s still ahead of you, and I\'ll show you how it grows.</div>';$("chart").innerHTML="";$("tableOut").innerHTML="";return;}
+  var bal=num("bal"),add=addMode==="avg"?AVG:addMode==="7000"?7000:0;
+  var rows=[{label:"Today",age:CD.cur,b:[bal,bal,bal],t:0}],b=[bal,bal,bal],prevT=0;
+  for(var a=CD.cur+1;a<=CD.age;a++){
+    var d=addYears(CD.by,CD.bm,CD.bd,a),t=(d-today)/86400000/365.25;
+    b=b.map(function(x,j){return x*Math.pow(1+RATES[j]/100,t-prevT)+add;});prevT=t;
+    rows.push({label:String(d.getFullYear()),age:a,b:b.slice(),t:t});
+  }
+  var cross=RATES.map(function(r,j){for(var i=0;i<rows.length;i++)if(rows[i].b[j]>=1e6)return i;return -1;});
+  var last=rows[rows.length-1];
+  var h='<p>Running it out to your retirement birthday at '+CD.age+', '+(CD.bdays)+' years from now'+(add?', adding '+money(add)+' every year':'')+':</p><div class="out">';
+  RATES.forEach(function(r,j){h+=box(money(last.b[j]),"at "+r+"% a year");});
+  h+='</div>';
+  var msgs=RATES.map(function(r,j){var i=cross[j];return i>=0?'At '+r+'% you cross $1,000,000 in '+rows[i].label+', at age '+rows[i].age+'.':'At '+r+'% you don\'t quite reach $1,000,000 by '+CD.age+'.';});
+  h+='<div class="'+(cross.some(function(i){return i>=0;})?'good':'hint')+'">'+msgs.join('<br>')+(cross.every(function(i){return i<0;})&&!add?'<br>Try adding new room every year and watch what happens.':'')+'</div>';
+  $("growOut").innerHTML=h;
+  var t='<table><tr><th>Year</th><th>Age</th><th>4%</th><th>6%</th><th>8%</th></tr>';
+  rows.forEach(function(rw,i){var hit=cross.indexOf(i)>=0;t+='<tr'+(hit?' class="hit"':'')+'><td>'+rw.label+'</td><td>'+rw.age+'</td>'+rw.b.map(function(x,j){return '<td>'+money(x)+(cross[j]===i?' ★':'')+'</td>';}).join('')+'</tr>';});
+  t+='</table>';
+  $("tableOut").innerHTML=t;
+  drawChart(rows);
+}
+
+function drawChart(rows){
+  var W=700,H=300,L=70,R=20,T=16,B=36,max=0;
+  rows.forEach(function(r){r.b.forEach(function(x){max=Math.max(max,x);});});
+  if(max<=0){$("chart").innerHTML="";return;}
+  var mag=Math.pow(10,Math.floor(Math.log10(max))),nice=Math.ceil(max/mag)*mag;
+  var xs=rows[rows.length-1].t||1;
+  function X(x){return L+(W-L-R)*x/xs;}function Y(v){return T+(H-T-B)*(1-v/nice);}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Balance by year at 4, 6 and 8 percent">';
+  for(var g=0;g<=4;g++){var v=nice*g/4,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e6e1d6"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#777" font-family="Arial">'+short(v)+'</text>';}
+  var n=rows.length,step=Math.max(1,Math.round((n-1)/5));
+  rows.forEach(function(r,i){if(i===0||i===n-1||(i%step===0&&n-1-i>=step/2))s+='<text x="'+X(r.t)+'" y="'+(H-12)+'" text-anchor="middle" font-size="12" fill="#777" font-family="Arial">Age '+r.age+'</text>';});
+  if(nice>=1e6)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(1e6)+'" y2="'+Y(1e6)+'" stroke="#9a9a9a" stroke-dasharray="5 4"/>';
+  var cols=["#2f6f8f","#b5541c","#3c8a4a"];
+  [0,1,2].forEach(function(j){s+='<path d="'+rows.map(function(r,i){return (i?"L":"M")+X(r.t).toFixed(1)+" "+Y(r.b[j]).toFixed(1);}).join(" ")+'" fill="none" stroke="'+cols[j]+'" stroke-width="2.5"/>';});
+  s+='</svg>';
+  $("chart").innerHTML=s;
+}
+function short(v){if(v>=1e6)return "$"+(v/1e6).toFixed(v%1e6?1:0)+"M";if(v>=1e3)return "$"+Math.round(v/1e3)+"K";return "$"+Math.round(v);}
+
+function all(){countdown();room();grow();}
+document.querySelectorAll("input,select").forEach(function(el){el.addEventListener("input",all);});
+document.querySelectorAll("#quick button").forEach(function(b){b.addEventListener("click",function(){$("bal").value=b.getAttribute("data-v");all();});});
+document.querySelectorAll("#addBtns button").forEach(function(b){b.addEventListener("click",function(){addMode=b.getAttribute("data-a");document.querySelectorAll("#addBtns button").forEach(function(x){x.classList.toggle("on",x===b);});all();});});
+all();
+</script>
+<script>
+/* ===== Your Money Life questionnaire (saved in localStorage only; nothing is sent anywhere) ===== */
+(function(){
+var KEY="crudeDudeMoneyLife.v1";
+var YN=["Yes","No","Not sure"];
+var PROV=["Alberta","British Columbia","Saskatchewan","Manitoba","Ontario","Quebec","New Brunswick","Nova Scotia","Prince Edward Island","Newfoundland and Labrador","Yukon","Northwest Territories","Nunavut"];
+var FREQ={"Every week":52/12,"Every 2 weeks":26/12,"Twice a month":2,"Once a month":1};
+var WHERE=["Still have it","Paid down debt","Spent it","Invested it","A mix"];
+var DEBT_TYPES=["Credit card","Line of credit","Truck or vehicle loan/lease","Student loan","Mortgage","Payday loan","Buy now, pay later","Money owed to family","CRA balance","Other"];
+var HABITS=[["eat","Eating out and takeout"],["drinks","Energy drinks and coffee"],["gas","Gas station runs (snacks, scratch tickets)"],["booze","Booze"],["smokes","Smokes or vapes"],["bets","Gambling or sports bets"],["shop","Online shopping"],["subs","Subscriptions"],["toys","Toys (sleds, quads, boats)"],["help","Helping others out"],["flights","Flights home"]];
+var RISK=[
+ ["If your $10,000 dropped to $8,000 in a bad year, would you...",["Sell before it drops more","Wait it out","Buy more while it's cheap"]],
+ ["When do you think you'll need this money?",["Within 3 years","In 3 to 10 years","More than 10 years away"]],
+ ["Which sounds better to you?",["Slow and steady, small gains","Some ups and downs for more growth","Big swings for the biggest growth"]],
+ ["If the news was all doom and your account was down, you'd...",["Lose sleep over it","Check on it now and then","Not even look"]],
+ ["How much investing have you done before?",["None","A bit","Lots"]]];
+function F(id,label,type,o){o=o||{};o.id=id;o.label=label;o.type=type;return o;}
+var S=[
+ {id:"about",t:"1. About you",i:"Let's start easy. Who are you and how do you work?",f:[F("age","Your age (from Step 1)","auto"),F("prov","Province or territory","select",{opts:PROV}),F("status","Single or partnered","select",{opts:["Single","Partnered or married","Common-law","Separated or divorced","Widowed"]}),F("kids","Kids or others counting on you (how many)","number"),F("trade","Job or trade","text",{ph:"e.g. heavy equipment tech"}),F("union","In a union?","select",{opts:YN}),F("rotation","Rotation or shift pattern","text",{ph:"e.g. 14 on, 14 off"}),F("camp","Camp or home?","select",{opts:["Camp","Home, drive in daily","Fly in, fly out","A mix"]}),F("yrsTrade","Years in the trade","number")]},
+ {id:"income",t:"2. What comes in",i:"Use what actually lands in your bank account, after taxes and deductions.",f:[F("basePay","Base pay per paycheque, take-home ($)","money"),F("payFreq","How often you get paid","select",{opts:Object.keys(FREQ)}),F("ot","Typical overtime per month, take-home ($)","money"),F("shutdown","Turnaround or shutdown money per year ($)","money"),F("loa","Living-out allowance per month ($)","money"),F("side","Side gigs per month ($)","money"),F("partner","Partner's take-home per month ($)","money"),F("steady","How steady is the work?","select",{opts:["Steady all year","Mostly steady","Up and down","Seasonal","Laid off right now"]})]},
+ {id:"recent",t:"3. Recent money that came in",i:"Big money that came in over the last couple of years, and where it went. Put 0 if none.",f:[].concat.apply([],[["inherit","Inheritance"],["windfall","Windfall or gift"],["bonus","Bonus"],["refund","Tax refund"],["settle","Settlement"],["sale","Sold a truck or toy"]].map(function(p){return [F(p[0]+"Amt",p[1]+" ($)","money"),F(p[0]+"Where","Where did it go?","select",{opts:WHERE,opt:true})];})).concat([F("recentNotes","Anything else about it","textarea",{opt:true})])},
+ {id:"debts",t:"4. What you owe",i:"Lay it all out. Grandpa's rule: pay off the high-interest stuff before you invest a dime.",special:"debts"},
+ {id:"truck",t:"5. Truck and vehicle contract",i:"The truck is where a lot of good tradespeople go broke. Let's look at the deal.",f:[F("noTruck","I have no vehicle loan or lease","check"),F("tLender","Lender or dealer","text",{ph:"e.g. Ford Credit"}),F("tPay","Payment ($)","money"),F("tFreq","How often","select",{opts:Object.keys(FREQ)}),F("tRate","Interest rate (%)","number"),F("tLeft","Months left","number"),F("tBalloon","Balloon or buyout at the end ($)","money"),F("tKm","Kilometres on it now","number"),F("tIns","Insurance per month ($)","money"),F("tFile","Your contract (photo or PDF)","file",{opt:true})]},
+ {id:"habits",t:"6. Bad spending habits (be honest)",i:"Nobody's watching. Tick what you spend on and roughly how much a week.",special:"habits"},
+ {id:"bills",t:"7. Monthly bills",i:"What has to get paid every month, no matter what. Put 0 if it doesn't apply.",f:[F("bRent","Rent or mortgage ($)","money"),F("bUtil","Utilities ($)","money"),F("bPhone","Phone ($)","money"),F("bNet","Internet ($)","money"),F("bIns","Insurance, home, tenant or other ($)","money"),F("bFood","Groceries ($)","money"),F("bChild","Child support ($)","money"),F("bOther","Other bills ($)","money")]},
+ {id:"safety",t:"8. Safety net",i:"If work dried up tomorrow, how long could you keep the lights on?",f:[F("efMonths","Emergency fund, in months of bills","number"),F("chq","Chequing balance ($)","money"),F("sav","Savings balance ($)","money"),F("otherSav","Any other savings ($)","money")]},
+ {id:"benefits",t:"9. Job benefits",i:"Lots of folks leave free money on the table here. Check your benefits booklet.",f:[F("hHealth","Health plan","select",{opts:YN}),F("hDental","Dental","select",{opts:YN}),F("hVision","Vision","select",{opts:YN}),F("hDrug","Drug plan","select",{opts:YN}),F("hLife","Life insurance","select",{opts:YN}),F("hStd","Short-term disability","select",{opts:YN}),F("hLtd","Long-term disability","select",{opts:YN}),F("hRrsp","Group RRSP with a company match","select",{opts:YN}),F("hMatch","Company match (%)","number",{opt:true}),F("hPension","Pension","select",{opts:["Defined benefit (pays a set amount)","Defined contribution (depends on what's in it)","No pension","Not sure"]}),F("hShare","Employee share plan","select",{opts:YN}),F("hHsa","Health spending account","select",{opts:YN})]},
+ {id:"accounts",t:"10. Accounts you already have",i:"Balances and where each one's held. No account numbers. Put 0 if you don't have one.",f:[].concat.apply([],[["aTfsa","TFSA"],["aRrsp","RRSP"],["aFhsa","FHSA (first home savings)"],["aResp","RESP (kids' school)"],["aPen","Pension"],["aNonreg","Regular investment account"],["aCrypto","Crypto"]].map(function(p){var r=[F(p[0],p[1]+" balance ($)","money"),F(p[0]+"Where","Where it's held","text",{ph:"e.g. bank or app name",opt:true})];if(p[0]==="aTfsa")r.splice(1,0,F("aTfsaRoom","TFSA room from CRA ($)","money",{opt:true}));return r;}))},
+ {id:"goals",t:"11. Goals and timeline",i:"Where are you headed? A goal without a date is just a wish.",f:[F("gRet","Retirement age (from Step 1)","auto"),F("gHome","Buying a first home?","select",{opts:["Already own","Yes, planning to","No","Not sure"]}),F("gHomeYr","If so, what year?","number",{opt:true}),F("gFamily","Family plans (kids, wedding, helping parents)","text"),F("gDebtYr","Year you want to be debt-free","number"),F("gBig","Big purchase coming up","text",{ph:"e.g. new sled, $18,000"}),F("gNumber","The number you're shooting for ($)","money")]},
+ {id:"risk",t:"12. Comfort with ups and downs",i:"No wrong answers. This is about how you'd really feel, not how you wish you'd feel.",special:"risk"},
+ {id:"protect",t:"13. Protection and paperwork",i:"The boring stuff that saves your family a world of hurt.",f:[F("pWill","Do you have a will?","select",{opts:YN}),F("pPoa","Power of attorney?","select",{opts:YN}),F("pBen","Beneficiaries named on your TFSA and RRSP?","select",{opts:YN}),F("pLife","Life insurance outside of work?","select",{opts:YN}),F("pTax","Tax returns filed and up to date?","select",{opts:YN})]},
+ {id:"stub",t:"14. Pay stub",i:"Grab your latest pay stub and look it over. Check what comes off: CPP, EI, union dues, group RRSP and benefits. Make sure it all looks right.",f:[F("sFile","Your most recent pay stub (photo or PDF)","file",{opt:true}),F("sChecked","Did you check the deductions?","select",{opts:["Yes, all looks right","Yes, found something to ask about","Not yet"]})]},
+ {id:"notes",t:"15. Anything else",i:"Anything grandpa should know that didn't fit above.",f:[F("notes","Your notes","textarea")]}];
+
+var A={},DEBTS=[],HAB={},RK={},FILES={},SAVED=null;
+function v(id){return A[id]===undefined?"":String(A[id]);}
+function nv(id){var x=parseFloat(v(id));return isFinite(x)?x:0;}
+function money(x){return (x<0?"-":"")+"$"+Math.abs(Math.round(x)).toLocaleString("en-CA");}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function el(id){return document.getElementById(id);}
+
+function fieldHTML(f){
+  var id="q_"+f.id,h;
+  if(f.type==="auto")return '<label>'+f.label+'<input id="'+id+'" disabled></label>';
+  if(f.type==="select"){h='<label>'+f.label+'<select id="'+id+'" data-k="'+f.id+'"><option value="">Pick one</option>';f.opts.forEach(function(o){h+='<option>'+esc(o)+'</option>';});return h+'</select></label>';}
+  if(f.type==="textarea")return '<label style="grid-column:1/-1">'+f.label+'<textarea id="'+id+'" data-k="'+f.id+'"></textarea></label>';
+  if(f.type==="check")return '<label style="flex-direction:row;align-items:center;gap:8px;grid-column:1/-1;color:var(--ink)"><input type="checkbox" id="'+id+'" data-k="'+f.id+'" style="width:18px;height:18px;margin:0">'+f.label+'</label>';
+  if(f.type==="file")return '<label>'+f.label+'<input type="file" accept="image/*,.pdf" id="'+id+'" data-file="'+f.id+'"><span class="fileok" id="'+id+'_name"></span></label>';
+  return '<label>'+f.label+'<input id="'+id+'" data-k="'+f.id+'" type="'+(f.type==="text"?"text":"number")+'"'+(f.type==="money"?' min="0" step="1"':'')+(f.ph?' placeholder="'+esc(f.ph)+'"':'')+'></label>';
+}
+function build(){
+  var h='';
+  S.forEach(function(s){
+    h+='<details class="q" id="sec_'+s.id+'"><summary><span>'+s.t+'</span><span class="tag" id="tag_'+s.id+'">Not done</span></summary><div class="qb"><p class="say">'+s.i+'</p>';
+    if(s.special==="debts"){h+='<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="q_noDebt" data-k="noDebt" style="width:18px;height:18px;margin:0">I don\'t owe anybody a cent</label><div id="debtList"></div><div class="toolbar"><button id="addDebt">+ Add a debt</button></div><div id="debtTotals"></div>';}
+    else if(s.special==="habits"){HABITS.forEach(function(x){h+='<div class="hab"><label class="ck"><input type="checkbox" data-hab="'+x[0]+'">'+x[1]+'</label><label class="amt">$ per week<input type="number" min="0" data-habamt="'+x[0]+'"></label></div>';});h+='<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);margin-top:8px"><input type="checkbox" id="q_noHabits" data-k="noHabits" style="width:18px;height:18px;margin:0">Honestly, none of these</label><div id="habTotals"></div>';}
+    else if(s.special==="risk"){RISK.forEach(function(q,qi){h+='<div class="mc"><p>'+(qi+1)+'. '+q[0]+'</p>';q[1].forEach(function(o,oi){h+='<label><input type="radio" name="rk'+qi+'" value="'+(oi+1)+'" data-rk="'+qi+'">'+o+'</label>';});h+='</div>';});h+='<div id="riskOut"></div><p class="note">How you invest is your call. This just helps you think it through.</p>';}
+    else{h+='<div class="grid2">'+s.f.map(fieldHTML).join("")+'</div>';if(s.id==="truck"||s.id==="stub")h+='<p class="note">Black out your SIN and account numbers before you pick a file. The file stays on your device; only its name is remembered.</p>';if(s.id==="safety")h+='<div id="efCalc"></div>';}
+    h+='</div></details>';
+  });
+  el("qSections").innerHTML=h;
+}
+function debtRow(d,i){
+  var h='<div class="debt"><div class="grid2"><label>Type<select data-d="'+i+'" data-f="type"><option value="">Pick one</option>';
+  DEBT_TYPES.forEach(function(t){h+='<option'+(d.type===t?' selected':'')+'>'+t+'</option>';});
+  h+='</select></label>';
+  [["lender","Lender","text"],["bal","Balance owing ($)","number"],["rate","Interest rate (%)","number"],["min","Minimum payment per month ($)","number"],["payoff","Paid off by (year)","number"]].forEach(function(f){h+='<label>'+f[1]+'<input type="'+f[2]+'" data-d="'+i+'" data-f="'+f[0]+'" value="'+esc(d[f[0]]||"")+'"></label>';});
+  return h+'</div><div class="toolbar"><button data-rm="'+i+'">Remove this one</button></div></div>';
+}
+function renderDebts(){el("debtList").innerHTML=DEBTS.map(debtRow).join("");}
+
+function calc(){
+  var r={};
+  r.inMo=nv("basePay")*(FREQ[v("payFreq")]||0)+nv("ot")+nv("shutdown")/12+nv("loa")+nv("side")+nv("partner");
+  r.debtTotal=0;r.debtMin=0;r.top=null;r.hasTruckDebt=false;
+  DEBTS.forEach(function(d){var b=parseFloat(d.bal)||0,m=parseFloat(d.min)||0,rt=parseFloat(d.rate);r.debtTotal+=b;r.debtMin+=m;if(d.type==="Truck or vehicle loan/lease")r.hasTruckDebt=true;if(isFinite(rt)&&b>0&&(!r.top||rt>r.top.rate))r.top={rate:rt,type:d.type||"Debt",lender:d.lender||""};});
+  r.truckMo=(A.noTruck||r.hasTruckDebt)?0:nv("tPay")*(FREQ[v("tFreq")]||1);
+  r.habWk=0;HABITS.forEach(function(x){if(HAB[x[0]]&&HAB[x[0]].on)r.habWk+=parseFloat(HAB[x[0]].amt)||0;});
+  r.habYr=r.habWk*52;
+  var N=(window.CD&&CD.bdays)||0;r.habYears=N;r.habGrow=N>0?r.habYr*((Math.pow(1.06,N)-1)/0.06):0;
+  r.bills=["bRent","bUtil","bPhone","bNet","bIns","bFood","bChild","bOther"].reduce(function(a,k){return a+nv(k);},0);
+  r.outMo=r.bills+r.debtMin+r.truckMo+r.habWk*52/12;
+  r.cash=nv("chq")+nv("sav")+nv("otherSav");
+  r.efCalc=r.outMo>0?r.cash/r.outMo:null;
+  r.ef=v("efMonths")!==""?nv("efMonths"):r.efCalc;
+  var ans=0,sc=0;for(var q=0;q<RISK.length;q++)if(RK[q]){ans++;sc+=RK[q];}
+  r.riskN=ans;r.risk=ans===RISK.length?(sc/ans<=1.6?"Careful":sc/ans<=2.4?"Middle of the road":"Bold"):null;
+  return r;
+}
+function sectionDone(s){
+  if(s.special==="debts")return !!A.noDebt||DEBTS.some(function(d){return parseFloat(d.bal)>0&&d.type;});
+  if(s.special==="habits")return !!A.noHabits||HABITS.some(function(x){return HAB[x[0]]&&HAB[x[0]].on&&parseFloat(HAB[x[0]].amt)>0;});
+  if(s.special==="risk")return Object.keys(RK).length===RISK.length;
+  if(s.id==="truck"&&A.noTruck)return true;
+  return s.f.every(function(f){return f.type==="auto"||f.type==="file"||f.opt||(f.type==="check")||v(f.id)!=="";});
+}
+function render(){
+  var age=(window.CD&&CD.cur!==undefined)?String(CD.cur):"";
+  if(el("q_age"))el("q_age").value=age;if(el("q_gRet"))el("q_gRet").value=window.CD?String(CD.age):"";
+  var done=0;S.forEach(function(s){var d=sectionDone(s);if(d)done++;var t=el("tag_"+s.id);t.textContent=d?"Done":"Not done";t.className="tag"+(d?" done":"");});
+  el("qProgress").innerHTML='<p class="note" style="margin:0"><b>'+done+' of '+S.length+' sections done</b></p><div class="bar"><i style="width:'+(100*done/S.length)+'%"></i></div>';
+  var r=calc();
+  // debts
+  el("debtTotals").innerHTML=DEBTS.length?'<div class="out">'+'<div class="box"><b>'+money(r.debtTotal)+'</b><span>total owed</span></div><div class="box"><b>'+money(r.debtMin)+'</b><span>monthly payments</span></div><div class="box"><b>'+(r.top?r.top.rate+'%':'-')+'</b><span>highest rate'+(r.top?' ('+esc(r.top.type)+')':'')+'</span></div></div>'+(r.top&&r.top.rate>=10?'<div class="warn">That '+esc(r.top.type.toLowerCase())+' at '+r.top.rate+'% is eating you alive. Pay off the high-interest stuff before investing.</div>':'<p class="note">Grandpa\'s rule: pay off the high-interest stuff before investing.</p>'):'<p class="note">Grandpa\'s rule: pay off the high-interest stuff before investing.</p>';
+  // habits
+  el("habTotals").innerHTML='<div class="out"><div class="box"><b>'+money(r.habWk)+'</b><span>a week</span></div><div class="box"><b>'+money(r.habYr)+'</b><span>a year</span></div><div class="box"><b>'+(r.habYears?money(r.habGrow):'-')+'</b><span>'+(r.habYears?'in a TFSA at 6% by age '+CD.age+' ('+r.habYears+' years)':'fill in Step 1 to see the growth')+'</span></div></div>';
+  // risk
+  el("riskOut").innerHTML=r.risk?'<div class="hint">You come out <b>'+r.risk.toLowerCase()+'</b>. '+(r.risk==="Careful"?"Big drops would rattle you, and that's fine. Know that about yourself.":r.risk==="Bold"?"You can stomach the swings. Just make sure it's real money you won't need soon.":"You can ride out some bumps but don't want a roller coaster.")+'</div>':'<p class="note">'+r.riskN+' of '+RISK.length+' answered.</p>';
+  el("efCalc").innerHTML=r.efCalc!==null?'<p class="note">From your answers, your cash would cover about '+r.efCalc.toFixed(1)+' months of spending ('+money(r.outMo)+' a month).</p>':'';
+  summary(r);
+}
+function summary(r){
+  var rows=[["Money in per month",money(r.inMo)],["Money out per month",money(r.outMo)],["Left over each month",money(r.inMo-r.outMo)],["Total debt",money(r.debtTotal)],["Highest interest rate",r.top?r.top.rate+'% ('+esc(r.top.type)+')':'-'],["Habit money a year",money(r.habYr)],["Emergency fund",r.ef===null?'-':r.ef.toFixed(1)+' months'],["Comfort with ups and downs",r.risk||'-']];
+  var h='<table>'+rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>';}).join("")+'</table>';
+  var st=[];
+  if(r.inMo>0&&r.outMo>r.inMo)st.push("You're spending more than comes in. Fix that before anything else.");
+  var hi=DEBTS.filter(function(d){return (parseFloat(d.rate)>=10||d.type==="Payday loan"||d.type==="Buy now, pay later")&&parseFloat(d.bal)>0;});
+  if(hi.length)st.push("Knock out the high-interest debt first: "+hi.map(function(d){return esc(d.type)+(d.rate?" at "+esc(d.rate)+"%":"");}).join(", ")+". Biggest rate first.");
+  if(r.ef!==null&&r.ef<3)st.push("Build a rainy-day fund of 3 to 6 months of spending"+(r.outMo>0?", about "+money(r.outMo*3)+" to "+money(r.outMo*6):"")+". In this trade, layoffs happen.");
+  if(v("hRrsp")==="Yes")st.push("Put in enough to get the full company match"+(v("hMatch")?" ("+esc(v("hMatch"))+"%)":"")+". That's free money.");
+  else if(v("hRrsp")==="Not sure")st.push("Ask HR or your union if there's a company match on a group RRSP. Don't leave free money behind.");
+  var room=v("aTfsaRoom")!==""?nv("aTfsaRoom"):(window.ROOM_NOW!==undefined?ROOM_NOW:null);
+  var anyDone=S.some(sectionDone);
+  if(!anyDone){el("qSummary").innerHTML=h+'<p class="note">Fill in a few sections and grandpa will give you some next steps.</p>';return;}
+  st.push("Then fill up your TFSA"+(room!==null&&room>0?". You've got about "+money(room)+" of room":"")+".");
+  if(r.habYr>0)st.push("Your habits cost "+money(r.habYr)+" a year. Cut half and put it in the TFSA"+(r.habYears?" and it could grow to about "+money(r.habGrow/2)+" by "+CD.age:"")+".");
+  if(v("pWill")==="No"||v("pWill")==="Not sure")st.push("Get a will done. It's cheap compared to the mess without one.");
+  if(v("pBen")==="No"||v("pBen")==="Not sure")st.push("Name beneficiaries on your TFSA and RRSP.");
+  if(v("pTax")==="No"||v("pTax")==="Not sure")st.push("Get your taxes filed and caught up. Your TFSA room and benefits depend on it.");
+  if(v("sChecked")==="Yes, found something to ask about")st.push("Ask payroll about what looked off on your pay stub.");
+  h+='<h3>Grandpa\'s next steps</h3><ol>'+st.map(function(s){return '<li>'+s+'</li>';}).join("")+'</ol>';
+  el("qSummary").innerHTML=h;
+}
+function fill(){
+  document.querySelectorAll("#moneylife [data-k]").forEach(function(x){var k=x.getAttribute("data-k");if(x.type==="checkbox")x.checked=!!A[k];else x.value=A[k]===undefined?"":A[k];});
+  HABITS.forEach(function(x){var hb=HAB[x[0]]||{};var c=document.querySelector('[data-hab="'+x[0]+'"]'),a=document.querySelector('[data-habamt="'+x[0]+'"]');c.checked=!!hb.on;a.value=hb.amt||"";});
+  for(var q=0;q<RISK.length;q++)document.querySelectorAll('[data-rk="'+q+'"]').forEach(function(rb){rb.checked=RK[q]===parseInt(rb.value,10);});
+  ["tFile","sFile"].forEach(function(k){var n=el("q_"+k+"_name");if(n)n.textContent=FILES[k]?"Picked: "+FILES[k]+" (stays on your device; pick it again after a reload to view it)":"";});
+  renderDebts();
+}
+function save(){SAVED=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify({v:1,answers:A,debts:DEBTS,habits:HAB,risk:RK,files:FILES,savedAt:SAVED}));}catch(e){}stamp();}
+function stamp(){el("qUpdated").textContent=SAVED?"Last updated "+new Date(SAVED).toLocaleString("en-CA",{year:"numeric",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"}):"Not saved yet";}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d){A=d.answers||{};DEBTS=d.debts||[];HAB=d.habits||{};RK=d.risk||{};FILES=d.files||{};SAVED=d.savedAt||null;}}catch(e){}}
+function changed(){render();save();}
+
+build();load();fill();stamp();
+el("qSections").addEventListener("input",function(e){
+  var t=e.target;
+  if(t.hasAttribute("data-k")){A[t.getAttribute("data-k")]=t.type==="checkbox"?t.checked:t.value;}
+  else if(t.hasAttribute("data-d")){DEBTS[+t.getAttribute("data-d")][t.getAttribute("data-f")]=t.value;}
+  else if(t.hasAttribute("data-hab")){var k=t.getAttribute("data-hab");HAB[k]=HAB[k]||{};HAB[k].on=t.checked;}
+  else if(t.hasAttribute("data-habamt")){var k2=t.getAttribute("data-habamt");HAB[k2]=HAB[k2]||{};HAB[k2].amt=t.value;if(parseFloat(t.value)>0){HAB[k2].on=true;document.querySelector('[data-hab="'+k2+'"]').checked=true;}}
+  else if(t.hasAttribute("data-rk")){RK[+t.getAttribute("data-rk")]=parseInt(t.value,10);}
+  else return;
+  changed();
+});
+el("qSections").addEventListener("change",function(e){
+  var t=e.target;
+  if(t.hasAttribute("data-file")){var k=t.getAttribute("data-file");FILES[k]=t.files&&t.files[0]?t.files[0].name:"";el(t.id+"_name").textContent=FILES[k]?"Picked: "+FILES[k]+" (stays on your device, never uploaded)":"";changed();}
+});
+el("qSections").addEventListener("click",function(e){
+  var t=e.target;
+  if(t.id==="addDebt"){DEBTS.push({});renderDebts();changed();}
+  else if(t.hasAttribute("data-rm")){DEBTS.splice(+t.getAttribute("data-rm"),1);renderDebts();changed();}
+});
+el("qFeedback").addEventListener("input",function(e){var t=e.target;if(t.hasAttribute("data-k")){A[t.getAttribute("data-k")]=t.value;save();}});
+el("qSave").addEventListener("click",function(){save();el("qUpdated").textContent+=" (saved on this device)";});
+el("qPrint").addEventListener("click",function(){document.querySelectorAll("details.q").forEach(function(d){d.open=true;});window.print();});
+el("qClear").addEventListener("click",function(){if(!confirm("Clear every answer on this device? This can't be undone."))return;localStorage.removeItem(KEY);A={};DEBTS=[];HAB={};RK={};FILES={};SAVED=null;document.querySelectorAll('#qSections input[type=file]').forEach(function(f){f.value="";});fill();stamp();render();});
+var _all=window.all;window.all=function(){_all();render();};
+document.addEventListener("input",function(e){if(!el("moneylife").contains(e.target))render();});
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#quick,#addBtns,#useCd"))setTimeout(render,0);});
+render();
+})();
+</script>
+</body>
+</html>
